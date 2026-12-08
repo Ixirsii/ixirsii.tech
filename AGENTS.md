@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Rust 1.100.0, pinned by `rust-toolchain.toml`.
+- Rust 1.100.1, pinned by `rust-toolchain.toml`.
 - PostgreSQL reachable through `DATABASE_URL` for running the app and database tests. Local development uses PostgreSQL 18 through Docker Compose/OrbStack.
 - Tailwind CSS CLI 4.3.5 on `PATH` as `tailwindcss`. The release runner provides it; ordinary Forgejo builds install it in the workflow.
 - SQLx CLI 0.9.0 for applying migrations and refreshing query metadata. Install with `cargo install sqlx-cli --version 0.9.0 --locked`.
