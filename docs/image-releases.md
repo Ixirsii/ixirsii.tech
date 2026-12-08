@@ -1,10 +1,10 @@
 # Image releases
 
-`ci-railway` is a trusted, disposable **Linux amd64 Bookworm** job container. It builds on the Forgejo host; Railway runs only the Bookworm slim runtime image. No container socket or nested Podman/Docker is needed. Keep the existing `ci-rust` and `node-24` labels.
+Release jobs run on the `railway/trixie/amd64` runner label, a trusted, disposable **Linux amd64 Debian Trixie** job container using the `railway:trixie` image from [ci-images](https://git.9dev.tech/9-Developers/ci-images). It builds on the Forgejo host; Railway runs only the Trixie slim runtime image. No container socket or nested Podman/Docker is needed. Checks run on `rust/freebsd/amd64`, security scans on `security/freebsd/amd64`, and production tag validation on `node-24/freebsd/amd64`.
 
 ## Provision once
 
-- Include Rust from `rust-toolchain.toml`, native C/C++ build tools, CMake, Node 24, Git, Bash, GNU tar/coreutils, CA certificates, curl, OpenSSH client/agent, `setsid`, `psql`, SQLx CLI 0.9.0 with PostgreSQL support, Tailwind CLI 4.3.5 (`tailwindcss`), Railway CLI with `connect --tunnel-only` (5.74.1 supports it), and `crane` with `mutate --append`. Use the native `x86_64-unknown-linux-gnu` target. Bake tools into the runner rather than installing them on each release.
+- The `railway:trixie` image provides rustup (Rust is selected by `rust-toolchain.toml`), native C/C++ build tools, Node 26, Git, Bash, GNU tar/coreutils, CA certificates, curl, OpenSSH client/agent, `setsid`, `psql`, SQLx CLI 0.9.0 with PostgreSQL support, Tailwind CLI 4.3.5 (`tailwindcss`), Railway CLI with `connect --tunnel-only` (5.74.1 or newer), and `crane` with `mutate --append`. Builds use the native `x86_64-unknown-linux-gnu` target. Add missing tools to the image in ci-images rather than installing them on each release.
 - Set Forgejo repository variable `RAILWAY_PROJECT_ID`. Keep `RAILWAY_SERVICE` (the app, not Postgres), `RAILWAY_STAGING_TOKEN` and `RAILWAY_TOKEN` (environment-scoped project tokens for deployment). Database service names are `Postgres-staging` in `staging` and `Postgres` in `production`. Set the app's runtime `DATABASE_URL` from its database's private URL.
 - For tunnels, provision `TUNNEL_API_TOKEN` (a Railway account/workspace API token with access to both targets and its registered SSH keys) and `TUNNEL_SSH_KEY` (the corresponding multiline OpenSSH private key, usable noninteractively). Register the public key with Railway first. The release script loads the key into a temporary SSH agent. Its tunnel log contains credentials and is deleted without being printed. No database public endpoint or stored database password is needed.
 - Set `REGISTRY_USER` and `REGISTRY_TOKEN` for Forgejo container and generic package read/write access in the repository owner's namespace. Give Railway separate **read-only** registry credentials for a private image (requires Railway Pro); ensure the registry is reachable from Railway. Keep the image manifests/layers and staging receipts for as long as releases can be promoted or rolled back. Do not overwrite or delete receipts.
@@ -12,7 +12,7 @@
 
 ## Verify before the first release
 
-The Linux runner also needs `pkg-config` and Bookworm's `libssl-dev` to
+The Linux runner also needs `pkg-config` and Trixie's `libssl-dev` to
 build the telemetry exporter. Image packaging includes the matching
 `libssl.so.3` and `libcrypto.so.3` runtime libraries alongside the CA bundle.
 

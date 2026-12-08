@@ -3,7 +3,7 @@ on: workflow_dispatch
 
 jobs:
   package:
-    runs-on: ci-railway
+    runs-on: railway/trixie/amd64
     outputs:
       image: ${{ steps.package.outputs.image }}
     services:
@@ -38,7 +38,7 @@ jobs:
 
   health:
     needs: package
-    runs-on: ci-railway
+    runs-on: railway/trixie/amd64
     services:
       postgres:
         image: postgres:18

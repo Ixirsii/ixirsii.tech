@@ -7,7 +7,7 @@ on:
 jobs:
   rust:
     name: Rust checks
-    runs-on: ci-rust
+    runs-on: rust/freebsd/amd64
     timeout-minutes: 20
 
     env:
@@ -15,7 +15,7 @@ jobs:
 
     services:
       postgres:
-        image: git.9dev.tech/9-developers/ci-postgres:18
+        image: git.9dev.tech/9-developers/postgres:18-freebsd15.1-r1
         env:
           POSTGRES_USER: ixirsii
           POSTGRES_PASSWORD: ixirsii_test

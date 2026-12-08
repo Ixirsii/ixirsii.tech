@@ -8,7 +8,7 @@ on:
 jobs:
   validate:
     name: Validate release
-    runs-on: node-24
+    runs-on: node-24/freebsd/amd64
     timeout-minutes: 5
     steps:
       - name: Check out repository
