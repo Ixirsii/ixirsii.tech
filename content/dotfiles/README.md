@@ -58,6 +58,10 @@ when those tools are used.
 - [Node.js][nodejs]
 - [Odin][odin]
 - [OpenCode][opencode]
+  - Install [git-cow](https://github.com/gabrielkoerich/git-cow) on `PATH` to
+    use copy-on-write checkouts when creating local Git worktrees in OpenCode.
+    OpenCode chooses the destination; `git cow remove` also deletes the branch
+    if it has been merged. Without git-cow, OpenCode uses its built-in strategy.
 - [pnpm][pnpm]
 - [ripgrep][ripgrep]
 - [rustup (and cargo)][rustup]
@@ -158,6 +162,9 @@ Apply the configuration:
 stow --verbose --restow --target="$HOME" macos
 ```
 
+In SketchyBar, a pause marker beside the battery percentage (`80% ⏸`) means
+the Mac is plugged in but the battery is not charging.
+
 <details>
 <summary>Screenshots</summary>
 
@@ -198,7 +205,8 @@ Screenshots will be added under `screenshots/windows/`.
 ## Neovim development tools
 
 Neovim 0.12 or newer is required for the shared plugin configuration.
-The language-server tools require Node.js 22.22.2 or newer. Install Go,
+The language-server tools require Node.js 22.22.2 or newer. Debian 13's default
+Neovim and Node.js packages are older than these minimums. Install Go,
 Cargo/rustup, and your platform's package manager before running the installer.
 Parser installation also requires a C compiler, `tar`, and `curl`; the installer
 supplies the Tree-sitter CLI (minimum supported version: 0.26.1).
@@ -206,6 +214,15 @@ supplies the Tree-sitter CLI (minimum supported version: 0.26.1).
 Launching `vim` without file arguments opens the Snacks explorer in the current
 directory, alongside the dashboard. Piped input and restored sessions keep their
 normal startup behavior.
+
+File icons use mini.icons and require a Nerd Font with version 3.0 or newer
+glyphs for their default appearance.
+
+The Slimline status line shows the file path relative to the Git root when
+available. `+`, `~`, and `-` count added, changed, and deleted lines in the
+current buffer. `fmt:` identifies an available formatter (excluding basic
+newline cleanup); attached language servers appear beside the file type.
+Encoding and line endings appear only when they differ from UTF-8 and LF.
 
 Completion uses Blink v1 with LSP, LuaSnip/friendly-snippets, buffer words, and
 file paths. `Ctrl-j` / `Ctrl-k` selects the next / previous suggestion,
@@ -223,6 +240,14 @@ Editing and Git keybindings (`<leader>` is Space):
   selected lines in Visual mode. Reset discards those working-tree changes.
 - `<leader>hp` / `<leader>hb` / `<leader>hd`: preview hunk / blame line / diff
   against the index.
+- `<leader>gD`: open Diffview Plus for a repository-wide side-by-side diff;
+  select a file with Enter and close the view with `:DiffviewClose`. During a
+  merge or rebase, select a conflicted file to open the merge view. In the
+  conflict, use `[x` / `]x` to navigate and `<leader>co` / `<leader>ct` /
+  `<leader>ca` to choose ours / theirs / both. Save the result and stage the
+  resolved file; press `g?` for more actions. During a rebase, Git's ours and
+  theirs refer to the branch being rebased onto and the replayed commit,
+  respectively.
 - `<leader>sr`: open project search and replacement with grug-far. In Visual
   mode, prefill the search with the selection. Use `:GrugFarWithin` to restrict
   replacement to the selected range. Grug-far's buffer actions use the default
@@ -262,6 +287,11 @@ Tree-sitter highlighting starts for buffers with installed parsers. Tree-sitter
 indentation is enabled where an indentation query is available; other filetypes
 keep their normal indentation. Run `:TSUpdate` after updating Tree-sitter.
 
+Neovim highlights `.sql` files as PostgreSQL by default. For a SQLite project,
+run `touch .nvim-sqlite` at its root and reopen any SQL buffers. Files below
+that marker use the generic SQL parser for highlighting; it does not validate
+SQLite syntax.
+
 Diagnostic keybindings (`<leader>` is Space):
 
 - `<leader>dd`: show diagnostics for the current line.
@@ -297,19 +327,24 @@ scripts/install-neovim-tools --dry-run
 <details>
 <summary>Tooling details</summary>
 
-The installer uses FreeBSD `pkg`, a macOS Brewfile, or the Arch Linux package
-manifest for native packages. Version-pinned npm, Go, and Cargo manifests cover
-portable tools, while rustup supplies `rust-analyzer` and `rustfmt`. Other Linux
-distributions must translate `packages/linux.txt` to their native package
-names, then run `scripts/install-neovim-tools --skip-system-packages` to install
-the portable tools. This option can be combined with `--dry-run`.
+The installer uses FreeBSD `pkg`, a macOS Brewfile, Debian `apt-get`, or Arch
+Linux `pacman` for native packages. Version-pinned npm, Go, and Cargo manifests
+cover portable tools, while rustup supplies `rust-analyzer` and `rustfmt`. On
+other Linux distributions, install the equivalents from `packages/linux.txt`,
+then run `scripts/install-neovim-tools --skip-system-packages` to install the
+portable tools. This option can be combined with `--dry-run`.
+
+On Debian, APT installs `shfmt` from `packages/debian.txt`. For Lua support,
+install `lua-language-server` separately; for Odin, install `ols` and `odinfmt`.
 Homebrew and Arch install OLS and `odinfmt` as separate packages.
 OLS and `odinfmt` must be installed manually on FreeBSD because they are
 not currently available from `pkg`.
 
-The macOS and Arch manifests install the .NET SDK. On FreeBSD, install a
-compatible community .NET SDK manually; C# support there has not been
-runtime-tested. The installer skips .NET tools when `dotnet` is unavailable.
+The macOS and Arch manifests install the .NET SDK. On Debian, follow
+[Microsoft's instructions][dotnet-debian] to install a .NET 10+ SDK for C#.
+On FreeBSD, install a compatible community .NET SDK manually; C# support there
+has not been runtime-tested. The installer skips .NET tools when `dotnet` is
+unavailable.
 Pinned global .NET tools are listed in `packages/neovim/dotnet.txt`.
 Ensure `~/.dotnet/tools` is on Neovim's `PATH` (included in the shared Zsh config);
 restart your shell after updating it. The macOS Zsh configuration also sets
@@ -330,6 +365,7 @@ language servers are:
 
 ```text
 bash-language-server
+clangd
 docker-language-server
 gopls
 hyprls
@@ -339,7 +375,7 @@ roslyn-language-server
 rust-analyzer
 sqls
 tailwindcss-language-server
-taplo
+tombi
 typescript-language-server
 vscode-css-language-server
 vscode-eslint-language-server
@@ -349,7 +385,8 @@ yaml-language-server
 ```
 
 The configured formatters are `gofmt`/`goimports`, `odinfmt`, project-local
-`prettier`, `rustfmt`, `shfmt`, `stylua`, and `taplo`. Conform automatically
+`prettier`, `rustfmt`, `shfmt`, `stylua`, and `tombi`. On FreeBSD, the installer
+builds Tombi from source using Cargo. Conform automatically
 prefers `node_modules/.bin/prettier` when it exists. The ESLint language server
 similarly discovers the project's ESLint installation and configuration, so
 diagnostics remain available in Neovim without a global ESLint installation.
@@ -405,6 +442,7 @@ defined outside this repository in `$XDG_CONFIG_HOME/sqls/config.yml`; see the
 [skhd]: https://github.com/koekeishiya/skhd
 [yabai]: https://github.com/koekeishiya/yabai
 [powershell]: https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows?view=powershell-7.6
+[dotnet-debian]: https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian
 [sqls-configuration]: https://github.com/sqls-server/sqls#db-configuration
 [go]: https://go.dev
 [odin]: https://odin-lang.org
