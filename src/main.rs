@@ -55,6 +55,7 @@ fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     match args.as_slice() {
         [] => {}
+        [command] if command == "migrate" => return migrate_database(),
         [admin, create, username] if admin == "admin" && create == "create" => {
             let username = username
                 .to_str()
@@ -63,12 +64,26 @@ fn main() -> Result<()> {
         }
         _ => {
             return Err(Error::Configuration(
-                "usage: ixirsii-tech [admin create <username>]".to_owned(),
+                "usage: ixirsii-tech [migrate | admin create <username>]".to_owned(),
             ));
         }
     }
 
     server::run(observability::init()?, run)
+}
+
+/// Apply embedded migrations, then exit. Railway runs this as the pre-deploy command.
+#[tokio::main(flavor = "current_thread")]
+async fn migrate_database() -> Result<()> {
+    let pool = PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&configured_database_url()?)
+        .await?;
+    let result = database::migrate(&pool).await;
+    pool.close().await;
+    result?;
+    println!("Database migrations complete.");
+    Ok(())
 }
 
 #[tokio::main(flavor = "current_thread")]

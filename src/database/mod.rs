@@ -10,7 +10,7 @@ mod users;
 
 pub use post_tags::*;
 pub use posts::*;
-pub use schema::check_schema;
+pub use schema::{check_schema, migrate};
 pub use tags::*;
 pub use transactions::*;
 pub use types::*;

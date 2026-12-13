@@ -4,7 +4,7 @@
 
 - Rust 1.100.1, pinned by `rust-toolchain.toml`.
 - PostgreSQL reachable through `DATABASE_URL` for running the app and database tests. Local development uses PostgreSQL 18 through Docker Compose/OrbStack.
-- Tailwind CSS CLI 4.3.5 on `PATH` as `tailwindcss`. The release runner provides it; ordinary Forgejo builds install it in the workflow.
+- Tailwind CSS CLI 4.3.5 on `PATH` as `tailwindcss`. Forgejo builds install it in the workflow; Railway builds get it from `railpack.json`.
 - SQLx CLI 0.9.0 for applying migrations and refreshing query metadata. Install with `cargo install sqlx-cli --version 0.9.0 --locked`.
 
 There is no Node.js project or JavaScript package-manager setup.
@@ -73,7 +73,7 @@ The application loads a local `.env` when present and reports a startup error if
 | `AUTH_CLIENT_WINDOW_SECONDS`     |       No | `300`                                                 | Per-client rate-limit window                                                                                   |
 | `AUTH_RATE_LIMIT_MAX_IDENTITIES` |       No | `10000`                                               | Maximum identities across replicas, separately for client and account/client limits                            |
 
-Startup connects to PostgreSQL and verifies that the applied migration history exactly matches the executable before binding the listener. Apply migrations separately with `cargo sqlx migrate run`. The `/health` endpoint acquires a pool connection and runs `SELECT 1`; failures or timeouts return `503 Service Unavailable`.
+Startup connects to PostgreSQL and verifies that the applied migration history exactly matches the executable before binding the listener. Apply migrations separately with `cargo sqlx migrate run` or `ixirsii-tech migrate`; Railway runs the latter as its pre-deploy command. The `/health` endpoint acquires a pool connection and runs `SELECT 1`; failures or timeouts return `503 Service Unavailable`.
 
 ## Architecture
 
@@ -147,11 +147,11 @@ The protected `/admin` router provides post and tag CRUD, Markdown previews, and
 
 `Cargo.toml` forbids unsafe code and enables Clippy `cargo`, `nursery`, and `pedantic` warnings. It denies `expect_used`, `unwrap_used`, `missing_errors_doc`, and `missing_panics_doc`.
 
-Forgejo `checks.yml` runs on pull requests and before staging on pushes to `main`. It checks formatting, tests the deployment script, migrates disposable PostgreSQL 18, and runs Clippy and locked tests on `rust/freebsd/amd64`. The OTLP smoke step builds the real `ixirsii-tech` binary and checks request logs, counters, and latency for blog and static routes with a local receiver. Check committed SQLx metadata locally after query changes. Staging requires both checks and security scans. Production requires a successful staging run for the exact tagged commit on `main` and a fresh security scan.
+Forgejo `checks.yml` runs on pushes and pull requests, and `security.yml` runs on pushes. `checks.yml` checks formatting, migrates disposable PostgreSQL 18, and runs Clippy and locked tests on `rust/freebsd/amd64`. The OTLP smoke step builds the real `ixirsii-tech` binary and checks request logs, counters, and latency for blog and static routes with a local receiver. Check committed SQLx metadata locally after query changes. These checks do not gate Railway deployments.
 
-`railway.yml` serializes releases per environment on `railway/trixie/amd64`. The Trixie build runner must match the Trixie slim runtime base pinned in `.forgejo/scripts/package-image.sh`. The job opens a private Railway SSH tunnel, migrates the target database, and uses a fresh Cargo target directory for online SQLx query validation. Staging builds a Linux/amd64 release image; production checks the release queries and deploys the exact image digest recorded after the staging health check. Railway pulls the image rather than building from source. See [release runner setup and first-run checks](docs/image-releases.md).
+Railway builds and deploys from the GitHub mirror with Railpack: `main` deploys staging, the `production` branch deploys production, and pull requests get PR environments. Railway runs `./ixirsii-tech migrate` before each deployment. Builds set `SQLX_OFFLINE=true` and use the committed `.sqlx/` metadata. See [Railway deployments and releases](docs/railway-deploys.md).
 
-**Migration compatibility:** the previous binary continues serving after migrations run. If compilation, image publication or deployment fails, the database stays migrated. Make schema changes compatible with both releases: add new structures first, backfill and switch readers/writers, then remove obsolete structures in a later release after the rollback window. Do not rename/drop a column still used by a running or rollback-eligible binary.
+**Migration compatibility:** the previous release keeps serving while the pre-deploy migration runs. If the build, migration or health check fails, migrations already applied stay in place. Make schema changes compatible with both releases: add new structures first, backfill and switch readers/writers, then remove obsolete structures in a later release after the rollback window. Do not rename/drop a column still used by a running or rollback-eligible binary.
 
 There are no pre-commit hooks.
 

@@ -1,13 +1,21 @@
-//! Verify the release's migration history before accepting traffic.
+//! Apply migrations and verify the release's migration history before accepting traffic.
 
 use sqlx::{PgPool, migrate::Migrator};
 
 use crate::{Error, Result};
 
 static MIGRATOR: Migrator = sqlx::migrate!();
-const BEHIND: &str =
-    "database is not fully migrated; run `cargo sqlx migrate run` for this release";
+const BEHIND: &str = "database is not fully migrated; run `ixirsii-tech migrate` for this release";
 const MISMATCH: &str = "database migration history does not match this executable";
+
+/// Apply this release's embedded migrations.
+///
+/// # Errors
+/// Returns an error if a migration fails or the applied history conflicts with this release.
+pub async fn migrate(pool: &PgPool) -> Result<()> {
+    MIGRATOR.run(pool).await.map_err(sqlx::Error::from)?;
+    Ok(())
+}
 
 /// Check the applied migration history without modifying the database.
 ///
@@ -68,6 +76,15 @@ mod tests {
                 .await?
         );
         Ok(())
+    }
+
+    #[sqlx::test(migrations = false)]
+    async fn migrate_brings_an_empty_database_up_to_date(pool: PgPool) -> Result<()> {
+        migrate(&pool).await?;
+        check_schema(&pool).await?;
+        // Running again is a no-op.
+        migrate(&pool).await?;
+        check_schema(&pool).await
     }
 
     #[sqlx::test]

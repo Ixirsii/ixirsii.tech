@@ -2,14 +2,13 @@
 
 [![Discord](https://img.shields.io/discord/452233740408717313?color=b4befe&label=discord&labelColor=1e1e2e&logo=discord&style=flat)](https://discord.gg/KTgshSbEUU)
 [![License](https://img.shields.io/badge/License-BSD_3--Clause-89b4fa?labelColor=1e1e2e&logo=bsd&logoColor=white&style=flat)](https://opensource.org/license/bsd-3-clause)
-[![Staging](https://git.9dev.tech/Ixirsii/ixirsii.tech/badges/workflows/staging.yml/badge.svg?branch=main&event=push&label=Staging&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/Ixirsii/ixirsii.tech/actions?workflow=staging.yml)
-[![Production](https://git.9dev.tech/Ixirsii/ixirsii.tech/badges/workflows/production.yml/badge.svg?branch=main&event=push&label=Production&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/Ixirsii/ixirsii.tech/actions?workflow=production.yml)
+[![Checks](https://git.9dev.tech/Ixirsii/ixirsii.tech/badges/workflows/checks.yml/badge.svg?branch=main&event=push&label=Checks&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/Ixirsii/ixirsii.tech/actions?workflow=checks.yml)
 
 ## Links
 
 - [Production](https://ixirsii.tech)
 - [Beta](https://beta.ixirsii.tech)
-- [Release runner setup and image promotion](docs/image-releases.md)
+- [Railway deployments and releases](docs/railway-deploys.md)
 
 ## Tech stack
 
@@ -47,9 +46,10 @@ during compilation when `DATABASE_URL` is set. For sample posts, tags, and a
 local admin, run `docker compose run --rm seed` after migrating.
 [`.env.example`](.env.example) lists the local connection settings.
 
-After an update, run `cargo sqlx migrate run` from the new release before
-starting the server. Startup checks the applied migration versions, checksums,
-and success flags; it never applies migrations. If the database has newer
+After an update, run `cargo sqlx migrate run` (or `ixirsii-tech migrate` from
+the new release) before starting the server. Railway runs `ixirsii-tech migrate`
+as its pre-deploy command. Startup checks the applied migration versions,
+checksums, and success flags; it never applies migrations. If the database has newer
 migrations, start the matching release instead of retrying the older binary.
 
 To customize the installed site's name, colors, or icons, edit

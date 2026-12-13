@@ -1,6 +1,7 @@
 name: Checks
 
 on:
+  push:
   pull_request:
   workflow_call:
 
@@ -33,9 +34,6 @@ jobs:
           pkg install -y python3 devel/py-opentelemetry-proto
           npm install --no-save --no-package-lock @tailwindcss/cli@4.3.5 tailwindcss@4.3.5
           echo "$PWD/node_modules/.bin" >> "$FORGEJO_PATH"
-
-      - name: Test deployment script
-        run: node --test .forgejo/scripts/deploy.test.mjs
 
       - name: Check formatting
         run: cargo fmt --all -- --check
