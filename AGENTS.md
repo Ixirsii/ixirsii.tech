@@ -147,7 +147,7 @@ The protected `/admin` router provides post and tag CRUD, Markdown previews, and
 
 `Cargo.toml` forbids unsafe code and enables Clippy `cargo`, `nursery`, and `pedantic` warnings. It denies `expect_used`, `unwrap_used`, `missing_errors_doc`, and `missing_panics_doc`.
 
-Forgejo `checks.yml` runs on pushes and pull requests, and `security.yml` runs on pushes. `checks.yml` checks formatting, migrates disposable PostgreSQL 18, and runs Clippy and locked tests on `rust/freebsd/amd64`. The OTLP smoke step builds the real `ixirsii-tech` binary and checks request logs, counters, and latency for blog and static routes with a local receiver. Check committed SQLx metadata locally after query changes. These checks do not gate Railway deployments.
+Forgejo `build.yml` and `security.yml` run on pushes to every branch and through `workflow_call`; pull requests are opened on GitHub, not Forgejo. `build.yml` checks formatting, migrates disposable PostgreSQL 18, and runs Clippy, locked tests, and a locked build on `rust/freebsd/amd64`. `security.yml` runs Gitleaks, Semgrep, and Trivy and uploads their SARIF reports. The OTLP smoke step runs the built `ixirsii-tech` binary and checks request logs, counters, and latency for blog and static routes with a local receiver. Check committed SQLx metadata locally after query changes. These checks do not gate Railway deployments.
 
 Railway builds and deploys from the GitHub mirror with Railpack: `main` deploys staging, the `production` branch deploys production, and pull requests get PR environments. Railway runs `./ixirsii-tech migrate` before each deployment. Builds set `SQLX_OFFLINE=true` and use the committed `.sqlx/` metadata. See [Railway deployments and releases](docs/railway-deploys.md).
 

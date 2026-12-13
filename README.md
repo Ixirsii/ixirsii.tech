@@ -2,7 +2,7 @@
 
 [![Discord](https://img.shields.io/discord/452233740408717313?color=b4befe&label=discord&labelColor=1e1e2e&logo=discord&style=flat)](https://discord.gg/KTgshSbEUU)
 [![License](https://img.shields.io/badge/License-BSD_3--Clause-89b4fa?labelColor=1e1e2e&logo=bsd&logoColor=white&style=flat)](https://opensource.org/license/bsd-3-clause)
-[![Checks](https://git.9dev.tech/Ixirsii/ixirsii.tech/badges/workflows/checks.yml/badge.svg?branch=main&event=push&label=Checks&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/Ixirsii/ixirsii.tech/actions?workflow=checks.yml)
+[![Build](https://git.9dev.tech/Ixirsii/ixirsii.tech/badges/workflows/build.yml/badge.svg?branch=main&event=push&label=Build&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/Ixirsii/ixirsii.tech/actions?workflow=build.yml)
 
 ## Links
 
